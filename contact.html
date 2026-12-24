@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARRIÈRE KACOU | NUMBER ONE DU SABLE DE LAGUNE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN/WLs=" crossorigin=""></script><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700;900&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<!-- SCROLL PROGRESS -->
+<div id="scroll-progress"></div>
+
+<!-- TRACKING VISITEURS — Google Sheets -->
+
+<!-- Curseur personnalisé -->
+<div class="sp-cursor" id="spCursor"></div>
+<div class="sp-cursor-ring" id="spCursorRing"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+    <div class="nav-container">
+        <a href="index.html" class="logo">
+            <img class="logo-img" src="img/6a68d274-86d5-4bbf-916b-295a7fea2193.png" alt="Carrière Kacou Logo">
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html" data-i18n="nav_home">Accueil</a></li>
+            <li><a href="a-propos.html" data-i18n="nav_about">À Propos</a></li>
+            <li><a href="produits.html" data-i18n="nav_products">Catalogue</a></li>
+            <li><a href="carrieres.html" data-i18n="nav_careers">Carrières</a></li>
+            <li><a href="contact.html" data-i18n="nav_contact">Contact</a></li>
+        </ul>
+        <div class="nav-right">
+            <div class="lang-switcher">
+                <button class="lang-btn active" onclick="setLang('fr')">FR</button>
+                <button class="lang-btn" onclick="setLang('en')">EN</button>
+                <button class="lang-btn" onclick="setLang('de')">DE</button>
+            </div>
+            <div class="hamburger" id="hamburger" onclick="toggleMobileNav()">
+                <span></span><span></span><span></span>
+            </div>
+            <div class="search-wrapper" id="searchWrapper">
+                <input type="text" class="search-input" id="searchInput" placeholder="Rechercher..." oninput="handleSearch(this.value)" onkeydown="handleSearchKey(event)">
+                <button class="search-toggle" onclick="toggleSearch()"><i class="fas fa-search" id="searchIcon"></i></button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+    <div class="mobile-nav-header">
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:3px;color:#fff;">CARRIÈRE <span style="color:var(--accent);">KACOU</span></span>
+        <button class="mobile-nav-close" onclick="closeMobileNav()">&times;</button>
+    </div>
+    <a href="index.html" onclick="closeMobileNav()" data-i18n="nav_home">Accueil</a>
+    <a href="a-propos.html" onclick="closeMobileNav()" data-i18n="nav_about">À Propos</a>
+    <a href="produits.html" onclick="closeMobileNav()" data-i18n="nav_products">Catalogue</a>
+    <a href="carrieres.html" onclick="closeMobileNav()" data-i18n="nav_careers">Carrières</a>
+    <a href="contact.html" onclick="closeMobileNav()" data-i18n="nav_contact">Contact</a>
+    <div style="display:flex;gap:8px;margin-top:20px;">
+        <button class="lang-btn" style="flex:1;padding:14px;background:#111;border:1px solid #333;color:#fff;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer;" onclick="setLang('fr');closeMobileNav()">FR</button>
+        <button class="lang-btn" style="flex:1;padding:14px;background:#111;border:1px solid #333;color:#fff;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer;" onclick="setLang('en');closeMobileNav()">EN</button>
+        <button class="lang-btn" style="flex:1;padding:14px;background:#111;border:1px solid #333;color:#fff;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer;" onclick="setLang('de');closeMobileNav()">DE</button>
+    </div>
+    <div style="margin-top:20px;padding-top:20px;border-top:1px solid #1a1a1a;">
+        <input type="text" id="mobileSearchInput" class="input-field" placeholder="Rechercher..." oninput="handleSearch(this.value)" style="margin-bottom:0;font-size:14px;" onkeydown="if(event.key==='Enter')handleSearch(this.value)">
+    </div>
+</div>
+
+<!-- SEARCH RESULTS OVERLAY -->
+<div id="search-results-overlay">
+    <div class="search-results-inner">
+        <div class="search-close-bar">
+            <button class="search-close-btn-overlay" onclick="closeSearchResults()"><i class="fas fa-times" style="margin-right:6px;"></i> <span data-i18n="close">FERMER</span></button>
+        </div>
+        <div class="search-results-title" id="searchResultsTitle" data-i18n="search_title">RÉSULTATS DE RECHERCHE</div>
+        <div id="searchResultsList"></div>
+    </div>
+</div>
+
+
+
+
+<!-- ===== CONTACT ===== -->
+<section class="section-padding" id="contact">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="tagline" data-i18n="contact_tagline2">Nous Contacter · Disponibles 24/7</span>
+            <h2><span data-i18n="contact_title3">CONTACTEZ</span> <span class="span-gold" data-i18n="contact_title4">NOTRE ÉQUIPE</span>.</h2>
+        </div>
+
+        <!-- 2 contact channels -->
+        <div class="reveal" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:700px;margin:0 auto 70px;">
+
+            <!-- WhatsApp -->
+            <a href="https://wa.me/2250707996267?text=Bonjour%20CARRIERE%20KACOU%2C%20je%20souhaite%20vous%20contacter."
+               target="_blank" rel="noopener"
+               style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 20px;background:#0d0d0d;border:1px solid rgba(212,175,55,0.25);text-decoration:none;transition:all 0.35s;border-radius:2px;"
+               onmouseover="this.style.background='rgba(212,175,55,0.06)';this.style.borderColor='#D4AF37';this.style.transform='translateY(-4px)'"
+               onmouseout="this.style.background='#0d0d0d';this.style.borderColor='rgba(212,175,55,0.25)';this.style.transform=''">
+                <div style="width:72px;height:72px;border-radius:50%;background:rgba(212,175,55,0.12);border:2px solid #D4AF37;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#D4AF37;flex-shrink:0;">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <div style="text-align:center;">
+                    <div style="font-family:'Oswald',sans-serif;font-size:1.1rem;letter-spacing:3px;color:#fff;margin-bottom:6px;">WHATSAPP</div>
+                    <div style="font-size:12px;color:var(--text-dim);" data-i18n="wa_sub">Réponse rapide · 24h/24</div>
+                </div>
+                <span style="font-size:10px;font-weight:900;letter-spacing:2px;color:#D4AF37;text-transform:uppercase;border:1px solid rgba(212,175,55,0.4);padding:7px 16px;" data-i18n="btn_write">ÉCRIRE →</span>
+            </a>
+
+            <!-- Gmail -->
+            <a href="https://mail.google.com/mail/?view=cm&to=contact@carriere-kacou.com&su=Contact%20CARRIERE%20KACOU" target="_blank" rel="noopener"
+               style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 20px;background:#0d0d0d;border:1px solid rgba(234,67,53,0.25);text-decoration:none;transition:all 0.35s;border-radius:2px;"
+               onmouseover="this.style.background='rgba(234,67,53,0.06)';this.style.borderColor='#EA4335';this.style.transform='translateY(-4px)'"
+               onmouseout="this.style.background='#0d0d0d';this.style.borderColor='rgba(234,67,53,0.25)';this.style.transform=''">
+                <div style="width:72px;height:72px;border-radius:50%;background:rgba(234,67,53,0.1);border:2px solid #EA4335;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#EA4335;flex-shrink:0;">
+                    <i class="fab fa-google"></i>
+                </div>
+                <div style="text-align:center;">
+                    <div style="font-family:'Oswald',sans-serif;font-size:1.1rem;letter-spacing:3px;color:#fff;margin-bottom:6px;">GMAIL</div>
+                    <div style="font-size:12px;color:var(--text-dim);">contact@carriere-kacou.com</div>
+                </div>
+                <span style="font-size:10px;font-weight:900;letter-spacing:2px;color:#EA4335;text-transform:uppercase;border:1px solid rgba(234,67,53,0.4);padding:7px 16px;" data-i18n="btn_send_arrow">ÉCRIRE →</span>
+            </a>
+        </div>
+
+        <!-- Social row -->
+        <div class="reveal" style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:80px;">
+            <a href="https://www.linkedin.com/company/carriere-kacou" target="_blank" rel="noopener"
+               style="display:flex;align-items:center;gap:10px;padding:12px 22px;background:#0d0d0d;border:1px solid rgba(10,102,194,0.35);color:#fff;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:1px;transition:all 0.3s;"
+               onmouseover="this.style.background='rgba(10,102,194,0.12)';this.style.borderColor='#0A66C2'" onmouseout="this.style.background='#0d0d0d';this.style.borderColor='rgba(10,102,194,0.35)'">
+               <i class="fab fa-linkedin-in" style="color:#0A66C2;font-size:1rem;"></i> LINKEDIN
+            </a>
+            <a href="https://www.tiktok.com/@carrierekacou" target="_blank" rel="noopener"
+               style="display:flex;align-items:center;gap:10px;padding:12px 22px;background:#0d0d0d;border:1px solid rgba(255,0,80,0.35);color:#fff;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:1px;transition:all 0.3s;"
+               onmouseover="this.style.background='rgba(255,0,80,0.08)';this.style.borderColor='#ff0050'" onmouseout="this.style.background='#0d0d0d';this.style.borderColor='rgba(255,0,80,0.35)'">
+               <i class="fab fa-tiktok" style="color:#ff0050;font-size:1rem;"></i> TIKTOK
+            </a>
+        </div>
+
+        <!-- Address info -->
+        <div class="reveal" style="display:flex;flex-wrap:wrap;gap:40px;justify-content:center;padding:40px;background:#0a0a0a;border:1px solid var(--border);max-width:800px;margin:0 auto;">
+            <div style="display:flex;gap:14px;align-items:flex-start;">
+                <i class="fas fa-map-marker-alt" style="color:var(--primary);margin-top:3px;"></i>
+                <div>
+                    <div style="font-size:10px;font-weight:900;letter-spacing:2px;color:var(--primary);margin-bottom:4px;" data-i18n="contact_address_label">SIÈGE SOCIAL</div>
+                    <div style="font-size:14px;color:var(--text-dim);" data-i18n="contact_address_short">Songon Binbresso, Abidjan, CI</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:flex-start;">
+                <i class="fas fa-phone" style="color:var(--primary);margin-top:3px;"></i>
+                <div>
+                    <div style="font-size:10px;font-weight:900;letter-spacing:2px;color:var(--primary);margin-bottom:4px;" data-i18n="contact_phone_label">TÉLÉPHONE</div>
+                    <a href="tel:+2250707996267" style="font-size:14px;color:var(--text-dim);text-decoration:none;">+225 07 07 99 62 67</a>
+                </div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:flex-start;">
+                <i class="fas fa-clock" style="color:var(--primary);margin-top:3px;"></i>
+                <div>
+                    <div style="font-size:10px;font-weight:900;letter-spacing:2px;color:var(--primary);margin-bottom:4px;">HORAIRES</div>
+                    <div style="font-size:14px;color:var(--text-dim);">Lun–Sam 07h–18h</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+    <div class="container">
+        <div class="f-grid">
+            <div>
+                <div class="logo" style="font-size:2rem;margin-bottom:18px;display:inline-block;letter-spacing:4px;">CARRIÈRE <span>KACOU</span></div>
+                <p style="color:var(--text-dim);font-size:14px;max-width:260px;line-height:1.9;" data-i18n="footer_desc">Leader en extraction de granulats et sables en Afrique de l'Ouest.</p>
+                <div class="f-social">
+                    <a href="https://www.linkedin.com/company/carriere-kacou" target="_blank" rel="noopener" title="LinkedIn" style="background:#0A66C2;border-color:#0A66C2;color:#fff;"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="https://wa.me/2250707996267" target="_blank" rel="noopener" title="WhatsApp" style="background:#D4AF37;border-color:#D4AF37;color:#fff;"><i class="fab fa-whatsapp"></i></a>
+                    <a href="mailto:contact@carriere-kacou.com" title="Gmail" style="background:#EA4335;border-color:#EA4335;color:#fff;"><i class="fas fa-envelope"></i></a>
+                    <a href="https://www.tiktok.com/@carrierekacou" target="_blank" rel="noopener" title="TikTok" style="background:#ff0050;border-color:#ff0050;color:#fff;"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="f-title" data-i18n="footer_nav">Navigation</h4>
+                <ul class="f-list">
+                    <li><a href="index.html" data-i18n="nav_home">Accueil</a></li>
+                    <li><a href="a-propos.html" data-i18n="nav_about">À Propos</a></li>
+                    <li><a href="produits.html" data-i18n="nav_products">Catalogue</a></li>
+                    <li><a href="carrieres.html" data-i18n="nav_careers">Carrières</a></li>
+                    <li><a href="contact.html" data-i18n="nav_contact">Contact</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="f-title" data-i18n="footer_products">Produits</h4>
+                <ul class="f-list">
+                    <li><a href="produits.html" data-i18n="p1_name">Sable Lagunaire 0/2</a></li>
+                    <li><a href="produits.html" data-i18n="p4_name">Gravier Concassé 0/5</a></li>
+                    <li><a href="produits.html" data-i18n="p2_name">Gravier Concassé 5/15</a></li>
+                    <li><a href="produits.html" data-i18n="p5_name">Gravier Concassé 5/25</a></li>
+
+                </ul>
+            </div>
+            <div>
+                <h4 class="f-title" data-i18n="footer_contact">Contact</h4>
+                <ul class="f-list">
+                    <li><a href="tel:+2250707996267">+225 07 07 99 62 67</a></li>
+                    <li><a href="mailto:contact@carriere-kacou.com">contact@carriere-kacou.com</a></li>
+                    <li><a href="https://wa.me/2250707996267" target="_blank">WhatsApp</a></li>
+                </ul>
+            </div>
+        </div>
+        <div style="margin-top:70px;padding-top:35px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;padding-bottom:50px;">
+            <p style="font-size:13px;color:#333;" data-i18n="footer_copy">© 2026 CARRIÈRE KACOU. Tous droits réservés.</p>
+            <p style="font-size:13px;color:#333;" data-i18n="footer_city">Abidjan · Côte d'Ivoire · Afrique de l'Ouest</p>
+
+        </div>
+    </div>
+</footer>
+
+<!-- IMAGE MODAL -->
+<div class="modal" id="imgModal" onclick="closeImgModal()">
+    <button class="modal-close-btn" onclick="closeImgModal()">&times;</button>
+    <img class="modal-img" id="modalImg" src="" alt="">
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notifBox"></div>
+
+<!-- WHATSAPP FLOTTANT -->
+<a href="https://wa.me/2250707996267?text=Bonjour%20CARRIERE%20KACOU%2C%20je%20souhaite%20vous%20contacter."
+   id="wa-float" target="_blank" rel="noopener"
+   style="position:fixed;bottom:30px;right:92px;z-index:2001;width:50px;height:50px;border-radius:50%;background:#D4AF37;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 6px 20px rgba(212,175,55,0.45);text-decoration:none;transition:transform 0.3s,box-shadow 0.3s;"
+   onmouseover="this.style.transform='scale(1.12) rotate(5deg)';this.style.boxShadow='0 10px 32px rgba(212,175,55,0.65)'"
+   onmouseout="this.style.transform='';this.style.boxShadow='0 6px 20px rgba(212,175,55,0.45)'">
+    <i class="fab fa-whatsapp"></i>
+</a>
+
+<!-- BACK TO TOP -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Retour en haut"><i class="fas fa-arrow-up"></i></button>
+
+<!-- APPLY MODAL -->
+<div id="apply-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.96);z-index:20000;align-items:center;justify-content:center;padding:20px;overflow-y:auto;">
+    <div class="apply-box">
+        <div style="background:#000;padding:30px 35px;border-bottom:1px solid #1a1a1a;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;">
+            <div>
+                <span style="color:var(--primary);font-size:10px;font-weight:900;letter-spacing:4px;text-transform:uppercase;" data-i18n="career_tagline">Recrutement</span>
+                <h3 id="modal-job-title" style="font-size:clamp(1.2rem,3vw,1.6rem);margin-top:8px;line-height:1.2;"></h3>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;" id="modal-badges"></div>
+            </div>
+            <button onclick="closeApplyModal()" style="background:none;border:none;color:#555;font-size:2rem;cursor:pointer;flex-shrink:0;line-height:1;transition:color 0.2s;" onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#555'">&times;</button>
+        </div>
+        <div style="display:flex;border-bottom:1px solid #1a1a1a;">
+            <div class="apply-step-tab active" id="tab-1" style="flex:1;padding:16px;text-align:center;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;border-right:1px solid #1a1a1a;cursor:default;border-bottom:3px solid var(--primary);color:var(--primary);">01 — <span data-i18n="step1">Informations</span></div>
+            <div class="apply-step-tab" id="tab-2" style="flex:1;padding:16px;text-align:center;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;border-right:1px solid #1a1a1a;cursor:default;color:#333;border-bottom:3px solid transparent;">02 — <span data-i18n="step2">Motivation</span></div>
+
+        </div>
+        <div id="apply-step-1" style="padding:35px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div><label class="field-label" data-i18n="app_firstname">Prénom *</label><input type="text" class="input-field" id="app-firstname" style="margin-bottom:0;" placeholder="Jean-Marc" required><span class="field-error" id="err-firstname"></span></div>
+                <div><label class="field-label" data-i18n="app_lastname">Nom *</label><input type="text" class="input-field" id="app-lastname" style="margin-bottom:0;" placeholder="Koffi" required><span class="field-error" id="err-lastname"></span></div>
+            </div>
+            <div style="margin-top:16px;"><label class="field-label" data-i18n="form_email">Email *</label><input type="email" class="input-field" id="app-email" style="margin-bottom:0;" placeholder="votre@email.com" required><span class="field-error" id="err-email"></span></div>
+            <div style="margin-top:16px;"><label class="field-label" data-i18n="form_phone">Téléphone *</label><input type="tel" class="input-field" id="app-phone" style="margin-bottom:0;" placeholder="+225 07 00 00 00 00" required><span class="field-error" id="err-phone"></span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+                <div><label class="field-label" data-i18n="app_city">Ville *</label><input type="text" class="input-field" id="app-city" style="margin-bottom:0;" placeholder="Abidjan" required><span class="field-error" id="err-city"></span></div>
+                <div><label class="field-label" data-i18n="app_exp">Expérience *</label><select class="input-field select-field" id="app-exp" style="margin-bottom:0;cursor:pointer;" required><option value="" data-i18n="app_select">Sélectionner</option><option>0 – 2 ans</option><option>3 – 5 ans</option><option>6 – 10 ans</option><option>10 ans+</option></select><span class="field-error" id="err-exp"></span></div>
+            </div>
+            <div style="margin-top:25px;display:flex;justify-content:flex-end;"><button class="btn-gold" onclick="goStep(2)" data-i18n="next">SUIVANT <i class="fas fa-arrow-right" style="margin-left:8px;"></i></button></div>
+        </div>
+        <div id="apply-step-2" style="padding:35px;display:none;">
+            <label class="field-label" data-i18n="app_motivation">Pourquoi CARRIÈRE KACOU ? *</label>
+            <textarea class="input-field" id="app-motivation" rows="5" style="margin-bottom:0;resize:vertical;" placeholder="Décrivez votre motivation..." required></textarea>
+            <span class="field-error" id="err-motivation"></span>
+            <div style="margin-top:16px;"><label class="field-label" data-i18n="app_skills">Compétences clés</label><input type="text" class="input-field" id="app-skills" style="margin-bottom:0;" placeholder="Permis C/E, CACES R482..."></div>
+            <div style="margin-top:16px;"><label class="field-label" data-i18n="app_avail">Disponibilité</label>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;">
+                    <button type="button" class="avail-btn" onclick="selectAvail(this)" data-value="immediate" data-i18n="avail_now">Immédiate</button>
+                    <button type="button" class="avail-btn" onclick="selectAvail(this)" data-value="1month" data-i18n="avail_1m">Dans 1 mois</button>
+                    <button type="button" class="avail-btn" onclick="selectAvail(this)" data-value="3months" data-i18n="avail_3m">Dans 3 mois</button>
+                </div>
+                <input type="hidden" id="app-avail" value="">
+            </div>
+            <div style="margin-top:20px;display:flex;gap:14px;align-items:flex-start;background:#111;padding:18px;border:1px solid #1a1a1a;">
+                <input type="checkbox" id="app-consent" style="margin-top:3px;accent-color:var(--primary);width:16px;height:16px;flex-shrink:0;cursor:pointer;">
+                <label for="app-consent" style="font-size:12px;color:var(--text-dim);cursor:pointer;line-height:1.6;" data-i18n="app_consent">J'accepte que CARRIÈRE KACOU conserve mes données à des fins de recrutement (12 mois).</label>
+            </div>
+            <span class="field-error" id="err-consent"></span>
+            <div style="margin-top:25px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
+                <button class="btn-gold" style="background:transparent;border:1px solid #444;color:#fff;" onclick="goStep(1)"><i class="fas fa-arrow-left" style="margin-right:8px;"></i><span data-i18n="back">Retour</span></button>
+                <button class="btn-gold" id="submit-btn" onclick="submitApplication()" style="min-width:220px;">
+                    <span id="submit-text" data-i18n="app_send">ENVOYER MA CANDIDATURE</span>
+                    <span id="submit-loader" style="display:none;"><i class="fas fa-circle-notch fa-spin"></i></span>
+                </button>
+            </div>
+        </div>
+        <div id="apply-success" style="display:none;padding:55px 35px;text-align:center;">
+            <div style="width:80px;height:80px;border-radius:50%;background:rgba(212,175,55,0.1);border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 25px;font-size:2rem;color:var(--primary);"><i class="fas fa-check"></i></div>
+            <h3 style="font-size:1.8rem;margin-bottom:14px;" data-i18n="app_success_title">DOSSIER PRÊT À ENVOYER !</h3>
+            <p style="color:var(--text-dim);" data-i18n="app_success_msg">Votre candidature est prête. Cliquez sur le bouton ci-dessous pour l'envoyer directement à notre équipe via WhatsApp.</p>
+            <p style="color:var(--primary);font-size:13px;font-weight:700;margin-top:16px;" id="success-ref"></p>
+            <button class="btn-gold" style="margin-top:30px;" onclick="closeApplyModal()" data-i18n="close">FERMER</button>
+        </div>
+    </div>
+</div>
+<!-- ===== MODAL DEVIS RAPIDE — WhatsApp + Gmail ===== -->
+<div id="quote-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.88);z-index:9000;align-items:center;justify-content:center;padding:20px;overflow-y:auto;">
+    <div style="background:#0a0a0a;border:1px solid rgba(212,175,55,0.35);max-width:560px;width:100%;padding:40px 36px;position:relative;animation:fadeInUp 0.3s ease;margin:auto;">
+        <button onclick="closeQuoteModal()" style="position:absolute;top:16px;right:20px;background:none;border:none;color:#555;font-size:1.6rem;cursor:pointer;line-height:1;">&times;</button>
+
+        <!-- Header -->
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:28px;">
+            <div style="display:flex;gap:6px;">
+                <i class="fab fa-whatsapp" style="font-size:1.8rem;color:#D4AF37;"></i>
+                <i class="fas fa-envelope" style="font-size:1.8rem;color:#EA4335;"></i>
+            </div>
+            <div>
+                <p style="font-size:10px;font-weight:900;letter-spacing:3px;color:var(--primary);text-transform:uppercase;margin-bottom:2px;" data-i18n="qm_title">Devis Rapide</p>
+                <h3 style="font-size:1.2rem;font-family:'Oswald',sans-serif;text-transform:uppercase;" id="qm-product">—</h3>
+            </div>
+        </div>
+
+        <!-- ── SECTION 1 : Informations produit ── -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+            <div style="width:28px;height:28px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fas fa-box" style="font-size:11px;color:var(--primary);"></i>
+            </div>
+            <span style="font-size:10px;font-weight:900;letter-spacing:3px;color:var(--primary);text-transform:uppercase;">Commande</span>
+            <div style="flex:1;height:1px;background:rgba(212,175,55,0.15);"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:28px;">
+            <!-- ── Quantité & Tarif ── -->
+            <div>
+                <label style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;text-transform:uppercase;display:block;margin-bottom:10px;">Quantité souhaitée *</label>
+
+                <!-- ── Toggle mode de saisie ── -->
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-bottom:14px;border:1px solid #222;overflow:hidden;">
+                    <button type="button" id="btn-mode-m3" onclick="setQtyMode('m3')"
+                        style="padding:10px 6px;background:var(--primary);color:#000;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:900;font-size:9px;letter-spacing:1px;text-transform:uppercase;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:5px;">
+                        <i class="fas fa-truck"></i> Un type
+                    </button>
+                    <button type="button" id="btn-mode-mix" onclick="setQtyMode('mix')"
+                        style="padding:10px 6px;background:#1a1a1a;color:#666;border:none;border-left:1px solid #222;cursor:pointer;font-family:'Inter',sans-serif;font-weight:900;font-size:9px;letter-spacing:1px;text-transform:uppercase;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:5px;">
+                        <i class="fas fa-layer-group"></i> 24 + 20 m³
+                    </button>
+                    <button type="button" id="btn-mode-t" onclick="setQtyMode('t')"
+                        style="padding:10px 6px;background:#1a1a1a;color:#666;border:none;border-left:1px solid #222;cursor:pointer;font-family:'Inter',sans-serif;font-weight:900;font-size:9px;letter-spacing:1px;text-transform:uppercase;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:5px;">
+                        <i class="fas fa-weight-hanging"></i> En tonnes
+                    </button>
+                </div>
+
+                <!-- ── Bloc m³ par camion (défaut) ── -->
+                <div id="qty-mode-m3">
+
+                <!-- Sélecteur type de camion -->
+                <div style="margin-bottom:12px;">
+                    <label style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;text-transform:uppercase;display:block;margin-bottom:8px;">Type de camion *</label>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                        <label id="truck-12-lbl" onclick="selectTruckType(12)" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 6px;border:1px solid #222;cursor:pointer;transition:all 0.25s;background:#111;text-align:center;">
+                            <i class="fas fa-truck" style="color:#666;font-size:16px;"></i>
+                            <span style="font-size:14px;font-weight:900;color:#ffffff;">12 m³</span>
+                            <span style="font-size:9px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:1px;">Petit camion</span>
+                        </label>
+                        <label id="truck-24-lbl" onclick="selectTruckType(24)" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 6px;border:1px solid var(--primary);cursor:pointer;transition:all 0.25s;background:rgba(212,175,55,0.08);text-align:center;">
+                            <i class="fas fa-truck" style="color:var(--primary);font-size:20px;"></i>
+                            <span style="font-size:14px;font-weight:900;color:var(--primary);">24 m³</span>
+                            <span style="font-size:9px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:1px;">Grand camion</span>
+                        </label>
+                        <label id="truck-20-lbl" onclick="selectTruckType(20)" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 6px;border:1px solid #222;cursor:pointer;transition:all 0.25s;background:#111;text-align:center;">
+                            <i class="fas fa-truck" style="color:#666;font-size:18px;"></i>
+                            <span style="font-size:14px;font-weight:900;color:#ffffff;">20 m³</span>
+                            <span style="font-size:9px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:1px;">Camion standard</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Sélecteur nombre de camions -->
+                <div style="background:#111;border:1px solid #222;padding:16px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                        <span style="font-size:11px;font-weight:800;letter-spacing:1px;color:#ffffff;text-transform:uppercase;">Nombre de camions</span>
+                        <div style="display:flex;align-items:center;gap:0;border:1px solid #2a2a2a;overflow:hidden;">
+                            <button type="button" onclick="adjustTrucks(-1)" style="width:38px;height:38px;background:#1a1a1a;border:none;color:#fff;font-size:18px;cursor:pointer;transition:background 0.2s;display:flex;align-items:center;justify-content:center;line-height:1;" onmouseover="this.style.background='var(--primary)';this.style.color='#000'" onmouseout="this.style.background='#1a1a1a';this.style.color='#ffffff'">−</button>
+                            <span id="qm-truck-count" style="width:46px;text-align:center;font-size:18px;font-weight:900;color:#fff;background:#111;display:inline-flex;align-items:center;justify-content:center;height:38px;">1</span>
+                            <button type="button" onclick="adjustTrucks(1)" style="width:38px;height:38px;background:#1a1a1a;border:none;color:#fff;font-size:18px;cursor:pointer;transition:background 0.2s;display:flex;align-items:center;justify-content:center;line-height:1;" onmouseover="this.style.background='var(--primary)';this.style.color='#000'" onmouseout="this.style.background='#1a1a1a';this.style.color='#ffffff'">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Slider visuel -->
+                    <input id="qm-truck-slider" type="range" min="1" max="50" value="1" oninput="syncTruckSlider(this.value)"
+                        style="width:100%;accent-color:var(--primary);height:4px;cursor:pointer;margin-bottom:6px;">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span style="font-size:9px;color:#444;font-weight:700;">1 camion</span>
+                        <span style="font-size:9px;color:#444;font-weight:700;">50 camions</span>
+                    </div>
+                </div>
+
+                <!-- Récapitulatif volume total -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:1px;">
+                    <div style="background:#0d0d0d;border:1px solid #1e1e1e;padding:14px 16px;text-align:center;">
+                        <div style="font-size:10px;color:#555;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Volume total</div>
+                        <div id="qm-total-tons" style="font-size:20px;font-weight:900;color:#fff;">—</div>
+                    </div>
+                    <div style="background:rgba(212,175,55,0.05);border:1px solid rgba(212,175,55,0.3);padding:14px 16px;text-align:center;">
+                        <div style="font-size:10px;color:var(--primary);font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Type sélectionné</div>
+                        <div id="qm-truck-type-display" style="font-size:20px;font-weight:900;color:var(--primary);">24 m³</div>
+                    </div>
+                </div>
+                <p style="font-size:10px;color:#333;margin-top:6px;"><i class="fas fa-info-circle" style="margin-right:4px;"></i>Le tarif sera confirmé par notre équipe lors du devis.</p>
+
+                </div><!-- fin #qty-mode-m3 -->
+
+                <!-- ── Bloc mixte 24 m³ + 20 m³ ── -->
+                <div id="qty-mode-mix" style="display:none;">
+                    <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:2px;">
+
+                        <!-- Ligne 24 m³ -->
+                        <div style="margin-bottom:16px;">
+                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                                <i class="fas fa-truck" style="color:var(--primary);font-size:16px;"></i>
+                                <span style="font-size:12px;font-weight:900;color:var(--primary);text-transform:uppercase;letter-spacing:1px;">Grand camion — 24 m³</span>
+                            </div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;">
+                                <span style="font-size:11px;color:#888;font-weight:600;">Nombre de camions</span>
+                                <div style="display:flex;align-items:center;gap:0;border:1px solid #2a2a2a;overflow:hidden;">
+                                    <button type="button" onclick="adjustMix(24,-1)" style="width:36px;height:36px;background:#1a1a1a;border:none;color:#fff;font-size:18px;cursor:pointer;transition:background 0.2s;display:flex;align-items:center;justify-content:center;" onmouseover="this.style.background='var(--primary)';this.style.color='#000'" onmouseout="this.style.background='#1a1a1a';this.style.color='#fff'">−</button>
+                                    <span id="mix-count-24" style="width:44px;text-align:center;font-size:17px;font-weight:900;color:#fff;background:#111;display:inline-flex;align-items:center;justify-content:center;height:36px;">0</span>
+                                    <button type="button" onclick="adjustMix(24,1)"  style="width:36px;height:36px;background:#1a1a1a;border:none;color:#fff;font-size:18px;cursor:pointer;transition:background 0.2s;display:flex;align-items:center;justify-content:center;" onmouseover="this.style.background='var(--primary)';this.style.color='#000'" onmouseout="this.style.background='#1a1a1a';this.style.color='#fff'">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="height:1px;background:#1e1e1e;margin-bottom:16px;"></div>
+
+                        <!-- Ligne 20 m³ -->
+                        <div style="margin-bottom:16px;">
+                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                                <i class="fas fa-truck" style="color:#aaa;font-size:14px;"></i>
+                                <span style="font-size:12px;font-weight:900;color:#ccc;text-transform:uppercase;letter-spacing:1px;">Camion standard — 20 m³</span>
+                            </div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;">
+                                <span style="font-size:11px;color:#888;font-weight:600;">Nombre de camions</span>
+                                <div style="display:flex;align-items:center;gap:0;border:1px solid #2a2a2a;overflow:hidden;">
+                                    <button type="button" onclick="adjustMix(20,-1)" style="width:36px;height:36px;background:#1a1a1a;border:none;color:#fff;font-size:18px;cursor:pointer;transition:background 0.2s;display:flex;align-items:center;justify-content:center;" onmouseover="this.style.background='var(--primary)';this.style.color='#000'" onmouseout="this.style.background='#1a1a1a';this.style.color='#fff'">−</button>
+                                    <span id="mix-count-20" style="width:44px;text-align:center;font-size:17px;font-weight:900;color:#fff;background:#111;display:inline-flex;align-items:center;justify-content:center;height:36px;">0</span>
+                                    <button type="button" onclick="adjustMix(20,1)"  style="width:36px;height:36px;background:#1a1a1a;border:none;color:#fff;font-size:18px;cursor:pointer;transition:background 0.2s;display:flex;align-items:center;justify-content:center;" onmouseover="this.style.background='var(--primary)';this.style.color='#000'" onmouseout="this.style.background='#1a1a1a';this.style.color='#fff'">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Récapitulatif mixte -->
+                        <div id="mix-recap" style="display:none;background:#0d0d0d;border:1px solid rgba(212,175,55,0.25);padding:14px 16px;margin-top:4px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;">
+                                <div>
+                                    <div style="font-size:9px;color:#555;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">24 m³</div>
+                                    <div id="mix-recap-24" style="font-size:17px;font-weight:900;color:var(--primary);">—</div>
+                                </div>
+                                <div>
+                                    <div style="font-size:9px;color:#555;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">20 m³</div>
+                                    <div id="mix-recap-20" style="font-size:17px;font-weight:900;color:#ccc;">—</div>
+                                </div>
+                                <div style="border-left:1px solid #1e1e1e;">
+                                    <div style="font-size:9px;color:var(--primary);font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Total m³</div>
+                                    <div id="mix-recap-total" style="font-size:17px;font-weight:900;color:#fff;">—</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p id="mix-error" style="display:none;font-size:11px;color:#f87171;margin-top:8px;"><i class="fas fa-exclamation-circle" style="margin-right:4px;"></i>Veuillez sélectionner au moins 1 camion (24 m³ ou 20 m³).</p>
+                    </div>
+                    <p style="font-size:10px;color:#333;margin-top:6px;"><i class="fas fa-info-circle" style="margin-right:4px;"></i>Le tarif sera confirmé par notre équipe lors du devis.</p>
+                </div><!-- fin #qty-mode-mix -->
+
+                <!-- ── Bloc saisie en tonnes ── -->
+                <div id="qty-mode-t" style="display:none;">
+                    <div style="background:#111;border:1px solid #222;padding:18px;margin-bottom:2px;">
+                        <label style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;text-transform:uppercase;display:block;margin-bottom:10px;">Quantité en tonnes <span style="color:#f87171;">*</span></label>
+
+                        <!-- Paliers suggérés -->
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px;">
+                            <button type="button" onclick="setTonnes(25)" id="t-btn-25" style="padding:10px 4px;background:#1a1a1a;border:1px solid #2a2a2a;color:#aaa;font-family:'Inter',sans-serif;font-size:11px;font-weight:800;cursor:pointer;text-align:center;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--primary)';this.style.color='var(--primary)'" onmouseout="resetTonBtn(this,25)">25 t</button>
+                            <button type="button" onclick="setTonnes(30)" id="t-btn-30" style="padding:10px 4px;background:#1a1a1a;border:1px solid #2a2a2a;color:#aaa;font-family:'Inter',sans-serif;font-size:11px;font-weight:800;cursor:pointer;text-align:center;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--primary)';this.style.color='var(--primary)'" onmouseout="resetTonBtn(this,30)">30 t</button>
+                            <button type="button" onclick="setTonnes(40)" id="t-btn-40" style="padding:10px 4px;background:#1a1a1a;border:1px solid #2a2a2a;color:#aaa;font-family:'Inter',sans-serif;font-size:11px;font-weight:800;cursor:pointer;text-align:center;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--primary)';this.style.color='var(--primary)'" onmouseout="resetTonBtn(this,40)">40 t</button>
+                        </div>
+
+                        <!-- Saisie libre -->
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <input id="qm-tonnes-input" type="number" min="1" max="9999" placeholder="Ou saisir un autre montant…"
+                                oninput="onTonnesInput(this.value)"
+                                style="flex:1;background:#0a0a0a;border:1px solid #2a2a2a;color:#fff;padding:13px 14px;font-family:inherit;font-size:15px;font-weight:700;outline:none;transition:border-color 0.3s;"
+                                onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#2a2a2a'">
+                            <span style="font-size:13px;font-weight:900;color:#555;white-space:nowrap;">tonnes</span>
+                        </div>
+                        <p id="qm-tonnes-error" style="display:none;font-size:11px;color:#f87171;margin-top:6px;"><i class="fas fa-exclamation-circle" style="margin-right:4px;"></i>Veuillez indiquer une quantité en tonnes.</p>
+
+                        <!-- Récapitulatif estimation camions -->
+                        <div id="t-recap" style="display:none;margin-top:14px;background:#0d0d0d;border:1px solid rgba(212,175,55,0.2);padding:14px 16px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+                                <div>
+                                    <div style="font-size:9px;color:#555;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Quantité</div>
+                                    <div id="t-recap-tons" style="font-size:20px;font-weight:900;color:#fff;">—</div>
+                                </div>
+                                <div>
+                                    <div style="font-size:9px;color:var(--primary);font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Estimation camions</div>
+                                    <div id="t-recap-trucks" style="font-size:20px;font-weight:900;color:var(--primary);">—</div>
+                                </div>
+                            </div>
+                            <p style="font-size:10px;color:#444;margin-top:10px;text-align:center;"><i class="fas fa-info-circle" style="margin-right:4px;color:#555;"></i>Estimation basée sur ~14 t/camion. Notre équipe confirmera le nombre exact.</p>
+                        </div>
+                    </div>
+                    <p style="font-size:10px;color:#333;margin-top:6px;"><i class="fas fa-info-circle" style="margin-right:4px;"></i>Le tarif et le nombre de camions seront confirmés par notre équipe lors du devis.</p>
+                </div><!-- fin #qty-mode-t -->
+
+                <!-- Champ caché pour le message -->
+                <input type="hidden" id="qm-qty">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div>
+                    <label style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;text-transform:uppercase;display:block;margin-bottom:6px;" data-i18n="qm_name_label">Nom de la société / individuel <span style="color:#f87171;">*</span></label>
+                    <input id="qm-name" type="text" placeholder="Ex : SARL Koffi & Fils ou Jean Koffi" style="width:100%;background:#111;border:1px solid #222;color:#fff;padding:13px 16px;font-family:inherit;font-size:13px;outline:none;transition:border-color 0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#222'">
+                    <p id="qm-name-error" style="display:none;font-size:11px;color:#f87171;margin-top:5px;"><i class="fas fa-exclamation-circle" style="margin-right:4px;"></i>Veuillez saisir le nom de la société ou individuel.</p>
+                </div>
+                <div>
+                    <label style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;text-transform:uppercase;display:block;margin-bottom:6px;" data-i18n="qm_phone_label">Téléphone <span style="color:#f87171;">*</span></label>
+                    <input id="qm-phone" type="tel" placeholder="Ex : 0701234567" maxlength="10" inputmode="numeric" style="width:100%;background:#111;border:1px solid #222;color:#fff;padding:13px 16px;font-family:inherit;font-size:13px;outline:none;transition:border-color 0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#222'" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
+                    <p id="qm-phone-error" style="display:none;font-size:11px;color:#f87171;margin-top:5px;"><i class="fas fa-exclamation-circle" style="margin-right:4px;"></i>Veuillez saisir un numéro de 10 chiffres.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SECTION 2 : Détails de livraison ── -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+            <div style="width:28px;height:28px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fas fa-truck" style="font-size:11px;color:var(--primary);"></i>
+            </div>
+            <span style="font-size:10px;font-weight:900;letter-spacing:3px;color:var(--primary);text-transform:uppercase;">Détails de Livraison</span>
+            <div style="flex:1;height:1px;background:rgba(212,175,55,0.15);"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.2);padding:10px 14px;margin-bottom:16px;">
+            <i class="fas fa-handshake" style="color:var(--primary);font-size:13px;flex-shrink:0;"></i>
+            <p style="font-size:12px;color:#ffffff;line-height:1.5;"><span style="color:var(--primary);font-weight:800;">Les conditions de livraison sont discutables</span> — zone, fréquence et modalités adaptées à votre chantier.</p>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:28px;">
+
+            <!-- Type de livraison -->
+            <div>
+                <label style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;text-transform:uppercase;display:block;margin-bottom:8px;">Mode de livraison *</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <label id="dlv-livraison-lbl" onclick="selectDelivery('livraison')" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #222;cursor:pointer;transition:all 0.25s;background:#111;">
+                        <span style="width:16px;height:16px;border:2px solid #333;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;" id="dlv-livraison-dot"></span>
+                        <span style="font-size:12px;font-weight:700;"><i class="fas fa-truck" style="color:#ffffff;margin-right:6px;font-size:11px;"></i>Livraison sur site</span>
+                    </label>
+                    <label id="dlv-retrait-lbl" onclick="selectDelivery('retrait')" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #222;cursor:pointer;transition:all 0.25s;background:#111;">
+                        <span style="width:16px;height:16px;border:2px solid #333;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;" id="dlv-retrait-dot"></span>
+                        <span style="font-size:12px;font-weight:700;"><i class="fas fa-warehouse" style="color:#ffffff;margin-right:6px;font-size:11px;"></i>Retrait entrepôt</span>
+                    </label>
+                </div>
+                <p id="qm-delivery-error" style="display:none;font-size:11px;color:#f87171;margin-top:6px;"><i class="fas fa-exclamation-circle" style="margin-right:4px;"></i>Veuillez choisir un mode de livraison.</p>
+            </div>
+
+            <!-- Adresse de livraison -->
+            <div>
+                <label style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;text-transform:uppercase;display:block;margin-bottom:6px;">Commune / Quartier de livraison *</label>
+                <input id="qm-city" type="text" placeholder="Ex : Cocody, Yopougon, Songon…" style="width:100%;background:#111;border:1px solid #222;color:#fff;padding:13px 16px;font-family:inherit;font-size:13px;outline:none;transition:border-color 0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#222'">
+                <p id="qm-city-error" style="display:none;font-size:11px;color:#f87171;margin-top:5px;"><i class="fas fa-exclamation-circle" style="margin-right:4px;"></i>Veuillez indiquer la commune ou le quartier de livraison.</p>
+            </div>
+
+            <!-- Adresse complète + Zone -->
+            <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:12px;">
+                <div>
+                    <label style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;text-transform:uppercase;display:block;margin-bottom:6px;">Adresse complète / Localisation <span style="color:#f87171;">*</span> <span style="color:#555;font-size:9px;font-weight:600;letter-spacing:0;text-transform:none;">(ou GPS)</span></label>
+                    <!-- Champ texte adresse -->
+                    <div style="position:relative;">
+                        <input id="qm-address" type="text" placeholder="Rue, lot, repère…" style="width:100%;background:#111;border:1px solid #222;color:#fff;padding:13px 16px 13px 16px;font-family:inherit;font-size:13px;outline:none;transition:border-color 0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#222'">
+                    </div>
+                    <!-- Bouton GPS -->
+                    <div style="margin-top:6px;">
+                        <button type="button" onclick="getGPSLocation()" id="btn-gps"
+                            style="width:100%;padding:11px 10px;background:#111;border:1px solid #333;color:#ffffff;font-family:'Inter',sans-serif;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all 0.25s;"
+                            onmouseover="this.style.borderColor='var(--primary)';this.style.color='var(--primary)'"
+                            onmouseout="if(!this.classList.contains('gps-ok')){this.style.borderColor='#333';this.style.color='#ffffff';}">
+                            <i class="fas fa-crosshairs" style="font-size:12px;"></i> Localiser ma position GPS
+                        </button>
+                    </div>
+                    <!-- Statut GPS -->
+                    <div id="gps-status" style="display:none;margin-top:6px;padding:8px 12px;font-size:11px;align-items:center;gap:6px;border-radius:2px;"></div>
+                    <!-- Mini-carte Leaflet (position réelle) -->
+                    <div id="gps-map-wrap" style="display:none;margin-top:8px;border:1px solid var(--primary);position:relative;">
+                        <div id="gps-leaflet-map" style="width:100%;height:220px;background:#111;"></div>
+                        <a id="gps-map-link" href="#" target="_blank" rel="noopener"
+                            style="position:absolute;bottom:36px;right:8px;z-index:1000;background:rgba(0,0,0,0.9);color:#4285F4;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:6px 12px;text-decoration:none;border:1px solid #1a73e8;display:flex;align-items:center;gap:5px;">
+                            <i class="fas fa-external-link-alt"></i> Ouvrir dans Maps
+                        </a>
+                        <div id="gps-coords-label" style="position:absolute;top:8px;left:8px;z-index:1000;background:rgba(0,0,0,0.85);padding:5px 10px;font-size:10px;color:var(--primary);font-weight:800;letter-spacing:1px;pointer-events:none;">
+                            <i class="fas fa-map-marker-alt" style="margin-right:4px;"></i><span id="gps-coords-text"></span>
+                        </div>
+                    </div>
+                    <!-- Erreur adresse -->
+                    <p id="qm-gps-error" style="display:none;font-size:11px;color:#f87171;margin-top:5px;"><i class="fas fa-exclamation-circle" style="margin-right:4px;"></i>Veuillez indiquer une adresse ou utiliser le bouton GPS.</p>
+                    <!-- Lien maps généré (caché, utilisé pour le message WA) -->
+                    <div id="gps-link-wrap" style="display:none;">
+                        <a id="gps-link" href="#" target="_blank"></a>
+                        <span id="gps-link-text"></span>
+                    </div>
+                </div>
+                <div>
+                    <label style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;text-transform:uppercase;display:block;margin-bottom:6px;">Zone / Distance <span style="color:#f87171;">*</span></label>
+                    <select id="qm-zone" style="width:100%;background:#111;border:1px solid #222;color:#fff;padding:13px 14px;font-family:inherit;font-size:13px;outline:none;transition:border-color 0.3s;appearance:none;cursor:pointer;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#222'">
+                        <option value="">— Sélectionner —</option>
+                        <option value="Zone 1 — Abidjan centre (0-15 km)">Zone 1 — Abidjan centre (0-15 km)</option>
+                        <option value="Zone 2 — Périphérie Abidjan (15-40 km)">Zone 2 — Périphérie (15-40 km)</option>
+                        <option value="Zone 3 — Intérieur pays (40-150 km)">Zone 3 — Intérieur pays (40-150 km)</option>
+                        <option value="Zone 4 — Grand export / Hors CI">Zone 4 — Grand export / Hors CI</option>
+                        <option value="À définir ensemble">À définir ensemble</option>
+                    </select>
+                    <p id="qm-zone-error" style="display:none;font-size:11px;color:#f87171;margin-top:5px;"><i class="fas fa-exclamation-circle" style="margin-right:4px;"></i>Veuillez sélectionner une zone de livraison.</p>
+                </div>
+            </div>
+
+            <!-- Date de livraison : un jour ou période -->
+            <div>
+                <label style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;text-transform:uppercase;display:block;margin-bottom:8px;">Période de livraison souhaitée <span style="color:#f87171;">*</span></label>
+
+                <!-- Toggle : Jour unique / Période -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:12px;border:1px solid #222;overflow:hidden;">
+                    <button type="button" id="btn-oneday" onclick="setDateMode('single')"
+                        style="padding:10px;background:var(--primary);color:#000;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:900;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:6px;">
+                        <i class="fas fa-calendar-day"></i> Jour précis
+                    </button>
+                    <button type="button" id="btn-range" onclick="setDateMode('range')"
+                        style="padding:10px;background:#1a1a1a;color:#666;border:none;border-left:1px solid #222;cursor:pointer;font-family:'Inter',sans-serif;font-weight:900;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:6px;">
+                        <i class="fas fa-calendar-week"></i> Période
+                    </button>
+                </div>
+
+                <!-- Jour unique -->
+                <div id="date-single-wrap">
+                    <input id="qm-date" type="date" style="width:100%;background:#111;border:1px solid #222;color:#fff;padding:12px 14px;font-family:inherit;font-size:13px;outline:none;transition:border-color 0.3s;color-scheme:dark;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#222'">
+                </div>
+
+                <!-- Période (du … au …) -->
+                <div id="date-range-wrap" style="display:none;">
+                    <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;">
+                        <div>
+                            <label style="font-size:9px;font-weight:800;letter-spacing:1px;color:#555;text-transform:uppercase;display:block;margin-bottom:4px;">Du</label>
+                            <input id="qm-date-from" type="date" style="width:100%;background:#111;border:1px solid #222;color:#fff;padding:12px 10px;font-family:inherit;font-size:12px;outline:none;transition:border-color 0.3s;color-scheme:dark;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#222'" onchange="validateDateRange()">
+                        </div>
+                        <i class="fas fa-arrow-right" style="color:#444;font-size:11px;margin-top:16px;"></i>
+                        <div>
+                            <label style="font-size:9px;font-weight:800;letter-spacing:1px;color:#555;text-transform:uppercase;display:block;margin-bottom:4px;">Au</label>
+                            <input id="qm-date-to" type="date" style="width:100%;background:#111;border:1px solid #222;color:#fff;padding:12px 10px;font-family:inherit;font-size:12px;outline:none;transition:border-color 0.3s;color-scheme:dark;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#222'" onchange="validateDateRange()">
+                        </div>
+                    </div>
+                    <p id="date-range-error" style="display:none;font-size:11px;color:#f87171;margin-top:6px;"><i class="fas fa-exclamation-circle" style="margin-right:4px;"></i>La date de fin doit être après la date de début.</p>
+                </div>
+                <p id="qm-date-error" style="display:none;font-size:11px;color:#f87171;margin-top:6px;"><i class="fas fa-exclamation-circle" style="margin-right:4px;"></i>Veuillez indiquer une date ou période de livraison.</p>
+            </div>
+
+            <!-- Urgence -->
+            <div>
+                <label style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;text-transform:uppercase;display:block;margin-bottom:6px;">Urgence</label>
+                <select id="qm-urgency" style="width:100%;background:#111;border:1px solid #222;color:#fff;padding:13px 14px;font-family:inherit;font-size:13px;outline:none;transition:border-color 0.3s;appearance:none;cursor:pointer;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#222'">
+                    <option value="Standard">Standard</option>
+                    <option value="Urgent (sous 48h)">Urgent (sous 48h)</option>
+                    <option value="Très urgent (sous 24h)">Très urgent (sous 24h)</option>
+                    <option value="Flexible">Flexible</option>
+                </select>
+            </div>
+
+            <!-- Instructions spéciales -->
+            <div>
+                <label style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;text-transform:uppercase;display:block;margin-bottom:6px;">Instructions spéciales <span style="color:#444;font-weight:600;letter-spacing:0;">(accès, contraintes, contact sur place…)</span></label>
+                <textarea id="qm-instructions" rows="3" placeholder="Ex : Accès difficile, prévoir grue, contacter M. Koné à l'arrivée…" style="width:100%;background:#111;border:1px solid #222;color:#fff;padding:13px 16px;font-family:inherit;font-size:13px;outline:none;transition:border-color 0.3s;resize:vertical;min-height:80px;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#222'"></textarea>
+            </div>
+        </div>
+
+        <!-- Séparateur -->
+        <p style="font-size:10px;font-weight:900;letter-spacing:2px;color:#444;text-transform:uppercase;text-align:center;margin:0 0 14px;" data-i18n="qm_channel">Choisissez votre canal d'envoi</p>
+
+        <!-- Deux boutons -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <button onclick="sendQuoteWhatsApp()" style="padding:16px 10px;background:#D4AF37;color:#fff;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:900;font-size:11px;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+                <i class="fab fa-whatsapp" style="font-size:16px;"></i> WhatsApp
+            </button>
+            <button onclick="sendQuoteGmail()" style="padding:16px 10px;background:#EA4335;color:#fff;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:900;font-size:11px;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+                <i class="fas fa-envelope" style="font-size:15px;"></i> Gmail
+            </button>
+        </div>
+
+        <p style="font-size:11px;color:#333;text-align:center;margin-top:14px;" data-i18n="qm_note">Aucun compte requis · Réponse en moins de 24h</p>
+    </div>
+</div>
+
+
+    <script src="script.js"></script>
+    <script src="translate.js"></script>
+</body>
+</html>
